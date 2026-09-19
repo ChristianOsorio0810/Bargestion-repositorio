@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Productos</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+
+<div class="container">
+
+<span class="navbar-brand">
+
+🍹 BarGestión
+
+</span>
+
+</div>
+
+</nav>
+
+<div class="container mt-5">
+
+<h2>Gestión de Productos</h2>
+
+{% with mensajes = get_flashed_messages() %}
+    {% if mensajes %}
+        {% for mensaje in mensajes %}
+            <div class="alert alert-success">
+                {{ mensaje }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<hr>
+
+<a href="/nuevo_producto" class="btn btn-success">
+➕ Nuevo producto
+</a>
+
+<table class="table table-striped mt-4">
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+
+<th>Nombre</th>
+
+<th>Precio</th>
+
+<th>Stock</th>
+
+<th>Acciones</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for producto in productos %}
+
+<tr>
+
+<td>{{ producto[0] }}</td>
+<td>{{ producto[1] }}</td>
+<td>${{ producto[3] }}</td>
+<td>{{ producto[4] }}</td>
+
+<td>
+
+    <a href="/editar_producto/{{ producto[0] }}" class="btn btn-warning btn-sm">
+        ✏️ Editar
+    </a>
+
+<a href="/eliminar_producto/{{ producto[0] }}" 
+   class="btn btn-danger btn-sm"
+   onclick="return confirm('¿Seguro que desea eliminar este producto?')">
+    🗑️ Eliminar
+</a>
+
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
