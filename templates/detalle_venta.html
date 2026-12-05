@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de venta - BarGestión</title>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f4f6f8;
+            color: #222;
+        }
+        h1, h2 { color: #183153; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background: #183153; color: white; }
+        .total { text-align: right; font-size: 1.2rem; font-weight: bold; }
+        a {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 10px 16px;
+            background: #198754;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        
+@media print {
+    body {
+        margin: 0;
+        background: white;
+        color: black;
+    }
+
+    .no-imprimir {
+        display: none !important;
+    }
+
+    table th {
+        background: #eeeeee !important;
+        color: black !important;
+        print-color-adjust: exact;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <h1>Detalle de venta #{{ venta[0] }}</h1>
+    
+<p><strong>COMPROBANTE DE VENTA</strong></p>
+<p>BarGestión</p>
+
+    <p><strong>Fecha:</strong> {{ venta[1] }}</p>
+
+    <h2>Productos vendidos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio unitario</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for detalle in detalles %}
+            <tr>
+                <td>{{ detalle[0] }}</td>
+                <td>{{ detalle[1] }}</td>
+                <td>${{ "%.2f"|format(detalle[2]) }}</td>
+                <td>${{ "%.2f"|format(detalle[3]) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">Esta venta no tiene detalles registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="total">Total: ${{ "%.2f"|format(venta[2]) }}</p>
+
+    <a href="/historial_ventas">Volver al historial</a>
+    
+<div class="no-imprimir">
+    <button onclick="window.print()">
+        Imprimir / Guardar como PDF
+    </button>
+</div>
+
+</body>
+</html>

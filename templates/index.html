@@ -1,45 +1,420 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BarGestión</title>
+    <title>BarGestión - Panel principal</title>
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f8;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            background: #212529;
+            min-height: 100vh;
+            padding: 25px 15px;
+        }
+
+        .sidebar h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar a:hover {
+            background: #343a40;
+        }
+
+        .main {
+            padding: 35px;
+        }
+
+        .card-menu {
+            border: none;
+            border-radius: 15px;
+            height: 100%;
+            transition: 0.2s;
+            color: #212529;
+        }
+
+        .card-menu:hover {
+            transform: translateY(-4px);
+        }
+
+        .icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .chatbot-button {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: #212529;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .chatbot-container {
+            display: none;
+            position: fixed;
+            bottom: 95px;
+            right: 25px;
+            width: 350px;
+            max-width: calc(100% - 40px);
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .chatbot-header {
+            background: #212529;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h5 {
+            margin: 0;
+        }
+
+        .close-chat {
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 22px;
+        }
+
+        .chatbot-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            max-width: 85%;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            background: #e9ecef;
+            margin-right: auto;
+        }
+
+        .user-message {
+            background: #0d6efd;
+            color: white;
+            margin-left: auto;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            border: 1px solid #ced4da;
+            border-radius: 20px;
+            padding: 8px 12px;
+        }
+
+        .chatbot-input button {
+            margin-left: 8px;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            background: #0d6efd;
+            color: white;
+        }
+
+        .quick-question {
+            border: 1px solid #ced4da;
+            background: white;
+            border-radius: 15px;
+            padding: 5px 10px;
+            margin: 3px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+        }
+    </style>
 </head>
-<body class="bg-light">
 
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container">
-            <span class="navbar-brand mb-0 h1">🍹 BarGestión</span>
-        </div>
-    </nav>
+<body>
 
-    <div class="container mt-5">
+<div class="container-fluid">
+    <div class="row">
 
-        <div class="card shadow">
+        <!-- MENÚ LATERAL -->
+        <aside class="col-md-2 sidebar">
+            <h3>BarGestión</h3>
 
-            <div class="card-body text-center">
+            <a href="/inicio">🏠 Inicio</a>
+            <a href="/productos">📦 Inventario</a>
+            <a href="/nuevo_producto">➕ Nuevo producto</a>
+            <a href="/ventas">🛒 Ventas</a>
+            <a href="/historial_ventas">📋 Historial de ventas</a>
+            <a href="/reportes">📊 Reportes</a>
+            <a href="/">🚪 Cerrar sesión</a>
+        </aside>
 
-                <h1>Bienvenido a BarGestión</h1>
+        <!-- PANEL PRINCIPAL -->
+        <main class="col-md-10 main">
 
-                <p class="lead">
-                    Sistema de gestión de bares desarrollado con
-                    <strong>Python + Flask + MySQL</strong>
-                </p>
+            <h2>Bienvenido a BarGestión</h2>
 
-                <hr>
+            <p class="text-muted">
+                Sistema de gestión de bares desarrollado con
+                Python, Flask y MySQL.
+            </p>
 
-                <button class="btn btn-primary">
-                    Ingresar
-                </button>
+            <hr>
+
+            <h4 class="mb-3">Módulos del sistema</h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <a href="/productos" class="text-decoration-none">
+                        <div class="card card-menu shadow-sm p-4">
+                            <div class="icon">📦</div>
+                            <h5>Inventario</h5>
+                            <p class="text-muted">
+                                Consulta y administra los productos.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="/nuevo_producto" class="text-decoration-none">
+                        <div class="card card-menu shadow-sm p-4">
+                            <div class="icon">➕</div>
+                            <h5>Nuevo producto</h5>
+                            <p class="text-muted">
+                                Registra nuevos productos.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="/ventas" class="text-decoration-none">
+                        <div class="card card-menu shadow-sm p-4">
+                            <div class="icon">🛒</div>
+                            <h5>Ventas</h5>
+                            <p class="text-muted">
+                                Registra las ventas del establecimiento.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="/historial_ventas" class="text-decoration-none">
+                        <div class="card card-menu shadow-sm p-4">
+                            <div class="icon">📋</div>
+                            <h5>Historial de ventas</h5>
+                            <p class="text-muted">
+                                Consulta las ventas realizadas.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="/reportes" class="text-decoration-none">
+                        <div class="card card-menu shadow-sm p-4">
+                            <div class="icon">📊</div>
+                            <h5>Reportes</h5>
+                            <p class="text-muted">
+                                Consulta estadísticas y resultados.
+                            </p>
+                        </div>
+                    </a>
+                </div>
 
             </div>
 
+            <div class="mt-5">
+                <p class="text-muted">
+                    BarGestión - Administración y control del establecimiento.
+                </p>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-container" id="chatbot">
+
+    <div class="chatbot-header">
+        <div>
+            <h5>🤖 Asistente BarGestión</h5>
+            <small>Asistente virtual del sistema</small>
         </div>
 
+        <button class="close-chat" onclick="cerrarChat()">×</button>
     </div>
+
+    <div class="chatbot-messages" id="chatMessages">
+
+        <div class="message bot-message">
+            👋 ¡Hola! Soy el asistente virtual de BarGestión.
+            Puedo ayudarte con información sobre productos,
+            inventario, ventas y tecnologías del sistema.
+        </div>
+
+        <div>
+            <button class="quick-question"
+                onclick="preguntaRapida('¿Qué es BarGestión?')">
+                ¿Qué es BarGestión?
+            </button>
+
+            <button class="quick-question"
+                onclick="preguntaRapida('¿Qué puedo hacer en BarGestión?')">
+                ¿Qué puedo hacer?
+            </button>
+
+            <button class="quick-question"
+                onclick="preguntaRapida('¿Qué tecnologías utiliza BarGestión?')">
+                Tecnologías
+            </button>
+        </div>
+    </div>
+
+    <div class="chatbot-input">
+        <input type="text" id="userInput"
+            placeholder="Escribe tu pregunta..."
+            onkeypress="presionarEnter(event)">
+
+        <button onclick="enviarMensaje()">➤</button>
+    </div>
+
+</div>
+
+<button class="chatbot-button"
+    onclick="abrirChat()"
+    title="Abrir asistente BarGestión">
+    💬
+</button>
+
+<script>
+    function abrirChat() {
+        document.getElementById("chatbot").style.display = "block";
+    }
+
+    function cerrarChat() {
+        document.getElementById("chatbot").style.display = "none";
+    }
+
+    function presionarEnter(event) {
+        if (event.key === "Enter") {
+            enviarMensaje();
+        }
+    }
+
+    function preguntaRapida(pregunta) {
+        document.getElementById("userInput").value = pregunta;
+        enviarMensaje();
+    }
+
+    function enviarMensaje() {
+        const input = document.getElementById("userInput");
+        const pregunta = input.value.trim();
+
+        if (!pregunta) return;
+
+        agregarMensaje(pregunta, "user-message");
+        input.value = "";
+
+        const respuesta = obtenerRespuesta(pregunta);
+
+        setTimeout(function() {
+            agregarMensaje(respuesta, "bot-message");
+        }, 400);
+    }
+
+    function agregarMensaje(texto, tipo) {
+        const contenedor = document.getElementById("chatMessages");
+        const mensaje = document.createElement("div");
+
+        mensaje.classList.add("message", tipo);
+        mensaje.innerHTML = texto;
+
+        contenedor.appendChild(mensaje);
+        contenedor.scrollTop = contenedor.scrollHeight;
+    }
+
+    function obtenerRespuesta(pregunta) {
+        const texto = pregunta.toLowerCase();
+
+        if (texto.includes("qué es") || texto.includes("que es")) {
+            return "BarGestión es un sistema desarrollado para apoyar la administración de bares mediante la gestión de productos, inventario y ventas.";
+        }
+
+        if (texto.includes("inventario") || texto.includes("stock")) {
+            return "El módulo de inventario permite consultar y controlar las existencias de los productos registrados.";
+        }
+
+        if (texto.includes("producto")) {
+            return "Los productos se registran con nombre, descripción, precio, stock y categoría. También se pueden actualizar o eliminar.";
+        }
+
+        if (texto.includes("venta")) {
+            return "El módulo de ventas permite registrar operaciones, calcular totales y actualizar las existencias de productos.";
+        }
+
+        if (texto.includes("tecnología") || texto.includes("tecnologias") ||
+            texto.includes("python") || texto.includes("flask") ||
+            texto.includes("mysql")) {
+            return "BarGestión utiliza Python, Flask, MySQL, HTML, CSS y JavaScript.";
+        }
+
+        if (texto.includes("ayuda") || texto.includes("hola")) {
+            return "¡Hola! Puedo darte información sobre BarGestión, productos, inventario, ventas y tecnologías utilizadas.";
+        }
+
+        return "No tengo información específica sobre esa pregunta. Puedes consultar sobre productos, inventario, ventas o tecnologías.";
+    }
+</script>
 
 </body>
 </html>

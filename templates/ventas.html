@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ventas - BarGestión</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f4f6f8;
+            color: #222;
+        }
+        h1 { color: #183153; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background: #183153; color: white; }
+        input[type="number"] { width: 85px; padding: 6px; }
+        button, .enlace {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            background: #198754;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .mensaje { padding: 10px; background: #e2f3e8; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Registrar venta</h1>
+
+    {% with mensajes = get_flashed_messages() %}
+        {% for mensaje in mensajes %}
+            <p class="mensaje">{{ mensaje }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/ventas">
+        <table>
+            
+<thead>
+    <tr>
+        <th>Producto</th>
+        <th>Precio</th>
+        <th>Stock disponible</th>
+        <th>Cantidad a vender</th>
+        <th>Subtotal</th>
+    </tr>
+</thead>
+
+            
+<tbody>
+    {% for producto in productos %}
+    <tr>
+        <td>{{ producto[1] }}</td>
+        <td>${{ "%.2f"|format(producto[2]) }}</td>
+        <td>{{ producto[3] }}</td>
+        <td>
+            <input
+                type="number"
+                name="cantidad_{{ producto[0] }}"
+                class="cantidad"
+                data-precio="{{ producto[2] }}"
+                min="0"
+                max="{{ producto[3] }}"
+                value="0"
+                step="1"
+            >
+        </td>
+        <td class="subtotal">$0.00</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="5">No hay productos registrados.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+        </table>
+
+<h3>
+    Total de la venta:
+    <span id="totalVenta">$0.00</span>
+</h3>
+
+        <button type="submit">Registrar venta</button>
+    </form>
+
+    <p><a class="enlace" href="/productos">Volver al inventario</a></p>
+    
+<script>
+    function actualizarTotal() {
+        let total = 0;
+
+        document.querySelectorAll(".cantidad").forEach(input => {
+            const precio = Number(input.dataset.precio);
+            const stock = Number(input.max);
+            let cantidad = Number(input.value);
+
+            if (!Number.isFinite(cantidad) || cantidad < 0) {
+                cantidad = 0;
+            }
+
+            if (cantidad > stock) {
+                cantidad = stock;
+                input.value = stock;
+            }
+
+            const subtotal = precio * cantidad;
+            total += subtotal;
+
+            const celda = input.closest("tr").querySelector(".subtotal");
+
+            celda.textContent = subtotal.toLocaleString("es-CO", {
+                style: "currency",
+                currency: "COP"
+            });
+        });
+
+        document.getElementById("totalVenta").textContent =
+            total.toLocaleString("es-CO", {
+                style: "currency",
+                currency: "COP"
+            });
+    }
+
+    document.querySelectorAll(".cantidad").forEach(input => {
+        input.addEventListener("input", actualizarTotal);
+    });
+
+    actualizarTotal();
+</script>
+</body>
+</html>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de ventas - BarGestión</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f4f6f8;
+            color: #222;
+        }
+        h1 { color: #183153; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background: #183153; color: white; }
+        a {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 10px 16px;
+            background: #198754;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Historial de ventas</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Número de venta</th>
+                <th>Fecha</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for venta in ventas %}
+            <tr>
+                <td>
+    <a href="{{ url_for('detalle_venta', id_venta=venta[0]) }}">
+        Ver venta #{{ venta[0] }}
+    </a>
+</td>
+                <td>{{ venta[1] }}</td>
+                <td>${{ "%.2f"|format(venta[2]) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">Todavía no hay ventas registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="/ventas">Registrar otra venta</a>
+    <a href="/productos">Volver al inventario</a>
+</body>
+</html>

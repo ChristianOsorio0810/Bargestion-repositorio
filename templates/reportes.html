@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - BarGestión</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        h1 {
+            color: #183153;
+        }
+
+        .contenedor {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000015;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .tarjeta h2 {
+            color: #183153;
+            font-size: 18px;
+        }
+
+        .valor {
+            font-size: 26px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 10px 16px;
+            background: #183153;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Reportes de BarGestión</h1>
+    <p>Resumen de los ingresos registrados en el sistema.</p>
+
+    <div class="contenedor">
+        <div class="tarjeta">
+            <h2>Ventas de hoy</h2>
+            <p class="valor">
+                {{ "${:,.2f}".format(ventas_hoy|float) }}
+            </p>
+        </div>
+
+        <div class="tarjeta">
+            <h2>Ventas de esta semana</h2>
+            <p class="valor">
+                {{ "${:,.2f}".format(ventas_semana|float) }}
+            </p>
+        </div>
+
+        <div class="tarjeta">
+            <h2>Ventas de este mes</h2>
+            <p class="valor">
+                {{ "${:,.2f}".format(ventas_mes|float) }}
+            </p>
+        </div>
+    </div>
+
+
+<h2>Ventas de los últimos 7 días</h2>
+
+<div style="width: 100%; max-width: 800px; height: 350px;">
+    <canvas id="graficoVentas"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script id="datosVentas" type="application/json">
+    {{ ventas_diarias | tojson }}
+</script>
+
+<script>
+    const datosVentas = JSON.parse(
+        document.getElementById("datosVentas").textContent
+    );
+
+    const etiquetasVentas = datosVentas.map(
+        venta => String(venta[0])
+    );
+
+    const valoresVentas = datosVentas.map(
+        venta => Number(venta[1])
+    );
+
+    new Chart(document.getElementById("graficoVentas"), {
+        type: "bar",
+        data: {
+            labels: etiquetasVentas,
+            datasets: [{
+                label: "Ingresos por día",
+                data: valoresVentas,
+                backgroundColor: "#198754",
+                borderColor: "#146c43",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(valor) {
+                            return "$" + valor.toLocaleString("es-CO");
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+
+<h2>Productos más vendidos</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Unidades vendidas</th>
+            <th>Ingresos generados</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for producto in productos_vendidos %}
+        <tr>
+            <td>{{ producto[0] }}</td>
+            <td>{{ producto[1] }}</td>
+            <td>{{ "${:,.2f}".format(producto[2]|float) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3">
+                Todavía no hay productos vendidos.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+    <a class="volver" href="/productos">Volver al inventario</a>
+</body>
+</html>

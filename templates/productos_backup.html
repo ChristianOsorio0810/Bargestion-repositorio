@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Productos</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+
+<div class="container">
+
+<span class="navbar-brand">
+
+🍹 BarGestión
+
+</span>
+
+</div>
+
+</nav>
+
+<div class="container mt-5">
+
+<h2>Gestión de Productos</h2>
+
+{% with mensajes = get_flashed_messages() %}
+    {% if mensajes %}
+        {% for mensaje in mensajes %}
+            <div class="alert alert-success">
+                {{ mensaje }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<hr>
+
+<a href="/nuevo_producto" class="btn btn-success">
+➕ Nuevo producto
+</a>
+
+<table class="table table-striped mt-4">
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+
+<th>Nombre</th>
+
+<th>Precio</th>
+
+<th>Stock</th>
+
+<th>Acciones</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for producto in productos %}
+
+<tr>
+
+<td>{{ producto[0] }}</td>
+<td>{{ producto[1] }}</td>
+<td>${{ producto[3] }}</td>
+<td>{{ producto[4] }}</td>
+
+<td>
+
+    <a href="/editar_producto/{{ producto[0] }}" class="btn btn-warning btn-sm">
+        ✏️ Editar
+    </a>
+
+<a href="/eliminar_producto/{{ producto[0] }}" 
+   class="btn btn-danger btn-sm"
+   onclick="return confirm('¿Seguro que desea eliminar este producto?')">
+    🗑️ Eliminar
+</a>
+
+
+</td>
+
+</tr>
+
+{% endfor %}
+<!-- CHATBOT BARGESTIÓN -->
+
+<style>
+    .chatbot-button {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        border: none;
+        background-color: #212529;
+        color: white;
+        font-size: 28px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 9999;
+    }
+
+    .chatbot-button:hover {
+        transform: scale(1.08);
+    }
+
+    .chatbot {
+        position: fixed;
+        bottom: 100px;
+        right: 25px;
+        width: 350px;
+        max-width: calc(100% - 40px);
+        height: 500px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 9998;
+    }
+
+    .chatbot-header {
+        background-color: #212529;
+        color: white;
+        padding: 15px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chatbot-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .chatbot-messages {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background-color: #f8f9fa;
+    }
+
+    .message {
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        max-width: 85%;
+        font-size: 14px;
+    }
+
+    .bot-message {
+        background-color: #e9ecef;
+        color: #212529;
+        margin-right: auto;
+    }
+
+    .user-message {
+        background-color: #212529;
+        color: white;
+        margin-left: auto;
+    }
+
+    .quick-buttons {
+        padding: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        border-top: 1px solid #ddd;
+    }
+
+    .quick-buttons button {
+        font-size: 12px;
+        border: 1px solid #212529;
+        background: white;
+        border-radius: 15px;
+        padding: 5px 9px;
+        cursor: pointer;
+    }
+
+    .quick-buttons button:hover {
+        background-color: #212529;
+        color: white;
+    }
+
+    .chatbot-input {
+        display: flex;
+        border-top: 1px solid #ddd;
+    }
+
+    .chatbot-input input {
+        flex: 1;
+        border: none;
+        padding: 12px;
+        outline: none;
+    }
+
+    .chatbot-input button {
+        border: none;
+        background-color: #212529;
+        color: white;
+        padding: 0 18px;
+        cursor: pointer;
+    }
+</style>
+
+<div id="chatbot" class="chatbot">
+
+    <div class="chatbot-header">
+        <span>🤖 Asistente BarGestión</span>
+
+        <button class="chatbot-close" onclick="cerrarChatbot()">
+            ✕
+        </button>
+    </div>
+
+    <div id="chatbotMessages" class="chatbot-messages">
+
+        <div class="message bot-message">
+            👋 ¡Hola! Soy el asistente virtual de BarGestión.
+            <br><br>
+            Puedo ayudarte con información sobre productos,
+            inventario, ventas y funcionamiento del sistema.
+        </div>
+
+    </div>
+
+    <div class="quick-buttons">
+
+        <button onclick="preguntar('¿Qué es BarGestion?')">
+            ¿Qué es?
+        </button>
+
+        <button onclick="preguntar('¿Qué es el inventario?')">
+            Inventario
+        </button>
+
+        <button onclick="preguntar('¿Qué puedo hacer con los productos?')">
+            Productos
+        </button>
+
+        <button onclick="preguntar('¿Qué tecnologías utiliza?')">
+            Tecnologías
+        </button>
+
+    </div>
+
+    <div class="chatbot-input">
+
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Escribe tu pregunta..."
+            onkeydown="if(event.key === 'Enter') enviarMensaje()"
+        >
+
+        <button onclick="enviarMensaje()">
+            Enviar
+        </button>
+
+    </div>
+
+</div>
+
+<button
+    class="chatbot-button"
+    onclick="abrirChatbot()">
+    💬
+</button>
+
+<script>
+
+function abrirChatbot() {
+    document.getElementById("chatbot").style.display = "flex";
+}
+
+function cerrarChatbot() {
+    document.getElementById("chatbot").style.display = "none";
+}
+
+function agregarMensaje(texto, tipo) {
+
+    const mensajes = document.getElementById("chatbotMessages");
+
+    const mensaje = document.createElement("div");
+
+    mensaje.classList.add("message");
+
+    if (tipo === "bot") {
+        mensaje.classList.add("bot-message");
+    } else {
+        mensaje.classList.add("user-message");
+    }
+
+    mensaje.innerHTML = texto;
+
+    mensajes.appendChild(mensaje);
+
+    mensajes.scrollTop = mensajes.scrollHeight;
+}
+
+function responder(pregunta) {
+
+    const texto = pregunta.toLowerCase();
+
+    if (texto.includes("hola")) {
+
+        return "👋 ¡Hola! ¿En qué puedo ayudarte con BarGestión?";
+
+    }
+
+    if (
+        texto.includes("qué es bargestion") ||
+        texto.includes("que es bargestion")
+    ) {
+
+        return "🍹 BarGestión es un sistema web para gestionar diferentes procesos de un bar, como productos, inventario y ventas.";
+
+    }
+
+    if (
+        texto.includes("producto") ||
+        texto.includes("productos")
+    ) {
+
+        return "🍺 En BarGestión puedes registrar, consultar, actualizar y eliminar productos, incluyendo información como nombre, precio, categoría y stock.";
+
+    }
+
+    if (
+        texto.includes("inventario") ||
+        texto.includes("stock")
+    ) {
+
+        return "📦 El inventario permite controlar los productos disponibles y conocer las cantidades existentes.";
+
+    }
+
+    if (
+        texto.includes("venta") ||
+        texto.includes("ventas")
+    ) {
+
+        return "💰 BarGestión está diseñado para apoyar el registro y gestión de las ventas realizadas en el negocio.";
+
+    }
+
+    if (
+        texto.includes("tecnología") ||
+        texto.includes("tecnologias") ||
+        texto.includes("tecnologías")
+    ) {
+
+        return "💻 BarGestión utiliza Python, Flask, MySQL, HTML, CSS y JavaScript.";
+
+    }
+
+    if (
+        texto.includes("ayuda") ||
+        texto.includes("ayudar")
+    ) {
+
+        return "ℹ️ Puedes preguntarme sobre productos, inventario, ventas, tecnologías o sobre BarGestión.";
+
+    }
+
+    return "🤔 No encontré una respuesta para esa pregunta. Intenta preguntarme sobre productos, inventario, ventas o tecnologías.";
+}
+
+function enviarMensaje() {
+
+    const input = document.getElementById("chatInput");
+
+    const pregunta = input.value.trim();
+
+    if (pregunta === "") {
+        return;
+    }
+
+    agregarMensaje(pregunta, "user");
+
+    input.value = "";
+
+    setTimeout(function() {
+
+        const respuesta = responder(pregunta);
+
+        agregarMensaje(respuesta, "bot");
+
+    }, 500);
+}
+
+function preguntar(pregunta) {
+
+    agregarMensaje(pregunta, "user");
+
+    setTimeout(function() {
+
+        const respuesta = responder(pregunta);
+
+        agregarMensaje(respuesta, "bot");
+
+    }, 500);
+}
+
+</script>
+</tbody>

@@ -1,97 +1,290 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Productos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de productos - BarGestión</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
 
+<style>
+body {
+    background: #f4f6f9;
+}
+
+.sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: #212529;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 25px 15px;
+    color: white;
+}
+
+.sidebar h4 {
+    margin-bottom: 35px;
+}
+
+.sidebar a {
+    display: block;
+    color: #ddd;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 8px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #198754;
+    color: white;
+}
+
+.main-content {
+    margin-left: 240px;
+    padding: 35px;
+}
+
+@media(max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        position: relative;
+    }
+    .main-content {
+        margin-left: 0;
+        padding: 20px;
+    }
+}
+</style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-dark bg-dark">
+<!-- MENÚ LATERAL -->
+<aside class="sidebar">
 
-<div class="container">
+    <h4>🍹 BarGestión</h4>
 
-<span class="navbar-brand">
+    <a href="/inicio">🏠 Inicio</a>
+    <a href="/productos" class="active">📦 Gestión de productos</a>
+    <a href="/nuevo_producto">➕ Nuevo producto</a>
+    <a href="/ventas">💰 Registrar ventas</a>
+    <a href="/historial_ventas">📋 Historial de ventas</a>
+    <a href="/reportes">📊 Reportes</a>
+    <a href="/">🚪 Cerrar sesión</a>
 
-🍹 BarGestión
+</aside>
 
-</span>
+<!-- CONTENIDO -->
+<main class="main-content">
+
+    <h2>Gestión de Productos</h2>
+    <p class="text-muted">Administra los productos y el inventario de tu negocio.</p>
+
+    {% with mensajes = get_flashed_messages() %}
+        {% if mensajes %}
+            {% for mensaje in mensajes %}
+                <div class="alert alert-success">
+                    {{ mensaje }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <hr>
+
+    <a href="/nuevo_producto" class="btn btn-success">
+        ➕ Nuevo producto
+    </a>
+
+    <div class="table-responsive">
+    <table class="table table-striped table-hover mt-4 bg-white">
+
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for producto in productos %}
+
+            <tr>
+                <td>{{ producto[0] }}</td>
+                <td>{{ producto[1] }}</td>
+                <td>${{ producto[3] }}</td>
+                <td>{{ producto[4] }}</td>
+
+                <td>
+                    <a href="/editar_producto/{{ producto[0] }}" class="btn btn-warning btn-sm">
+                        ✏️ Editar
+                    </a>
+
+                    <a href="/eliminar_producto/{{ producto[0] }}"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('¿Seguro que desea eliminar este producto?')">
+                        🗑️ Eliminar
+                    </a>
+                </td>
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+    </table>
+    </div>
+
+</main>
+
+<!-- CHATBOT -->
+<style>
+#chatbotButton {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: #212529;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+    z-index: 9999;
+}
+
+#chatbotWindow {
+    display: none;
+    position: fixed;
+    bottom: 95px;
+    right: 25px;
+    width: 350px;
+    height: 450px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    z-index: 9998;
+    overflow: hidden;
+}
+
+#chatbotHeader {
+    background: #212529;
+    color: white;
+    padding: 15px;
+    font-weight: bold;
+}
+
+#chatbotMessages {
+    height: 320px;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.chat-message {
+    background: #e9ecef;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+#chatbotInput {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+
+#chatbotInput input {
+    flex: 1;
+    border: none;
+    padding: 12px;
+    outline: none;
+}
+
+#chatbotInput button {
+    border: none;
+    background: #212529;
+    color: white;
+    padding: 10px 15px;
+}
+</style>
+
+<div id="chatbotWindow">
+
+    <div id="chatbotHeader">
+        🤖 Asistente BarGestión
+    </div>
+
+    <div id="chatbotMessages">
+        <div class="chat-message">
+            👋 Hola. Soy el asistente de BarGestión.
+            <br><br>
+            Puedo ayudarte con productos, inventario, ventas y tecnologías.
+        </div>
+    </div>
+
+    <div id="chatbotInput">
+        <input type="text" id="chatQuestion"
+               placeholder="Escribe tu pregunta..."
+               onkeydown="if(event.key === 'Enter') enviarPregunta()">
+        <button onclick="enviarPregunta()">Enviar</button>
+    </div>
 
 </div>
 
-</nav>
+<button id="chatbotButton" onclick="abrirChatbot()">💬</button>
 
-<div class="container mt-5">
+<script>
+function abrirChatbot() {
+    const ventana = document.getElementById("chatbotWindow");
+    ventana.style.display =
+        ventana.style.display === "block" ? "none" : "block";
+}
 
-<h2>Gestión de Productos</h2>
+function enviarPregunta() {
+    const input = document.getElementById("chatQuestion");
+    const pregunta = input.value.trim();
 
-{% with mensajes = get_flashed_messages() %}
-    {% if mensajes %}
-        {% for mensaje in mensajes %}
-            <div class="alert alert-success">
-                {{ mensaje }}
-            </div>
-        {% endfor %}
-    {% endif %}
-{% endwith %}
+    if (pregunta === "") return;
 
-<hr>
+    const mensajes = document.getElementById("chatbotMessages");
+    const texto = pregunta.toLowerCase();
 
-<a href="/nuevo_producto" class="btn btn-success">
-➕ Nuevo producto
-</a>
+    const mensajeUsuario = document.createElement("div");
+    mensajeUsuario.className = "chat-message";
+    mensajeUsuario.textContent = "Tú: " + pregunta;
+    mensajes.appendChild(mensajeUsuario);
 
-<table class="table table-striped mt-4">
+    let respuesta = "No tengo una respuesta para esa pregunta. Puedes preguntarme sobre productos, inventario, ventas o tecnologías.";
 
-<thead>
+    if (texto.includes("hola")) {
+        respuesta = "¡Hola! ¿En qué puedo ayudarte con BarGestión?";
+    } else if (texto.includes("producto")) {
+        respuesta = "En BarGestión puedes registrar, consultar, editar y eliminar productos.";
+    } else if (texto.includes("inventario") || texto.includes("stock")) {
+        respuesta = "El inventario permite controlar las cantidades de productos disponibles.";
+    } else if (texto.includes("venta")) {
+        respuesta = "Puedes registrar ventas y consultar el historial de ventas.";
+    } else if (texto.includes("tecnología") || texto.includes("tecnologias")) {
+        respuesta = "BarGestión utiliza Python, Flask, MySQL, HTML, CSS y JavaScript.";
+    }
 
-<tr>
+    const mensajeBot = document.createElement("div");
+    mensajeBot.className = "chat-message";
+    mensajeBot.textContent = "Asistente: " + respuesta;
+    mensajes.appendChild(mensajeBot);
 
-<th>ID</th>
+    input.value = "";
+    mensajes.scrollTop = mensajes.scrollHeight;
+}
+</script>
 
-<th>Nombre</th>
-
-<th>Precio</th>
-
-<th>Stock</th>
-
-<th>Acciones</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-{% for producto in productos %}
-
-<tr>
-
-<td>{{ producto[0] }}</td>
-<td>{{ producto[1] }}</td>
-<td>${{ producto[3] }}</td>
-<td>{{ producto[4] }}</td>
-
-<td>
-
-    <a href="/editar_producto/{{ producto[0] }}" class="btn btn-warning btn-sm">
-        ✏️ Editar
-    </a>
-
-<a href="/eliminar_producto/{{ producto[0] }}" 
-   class="btn btn-danger btn-sm"
-   onclick="return confirm('¿Seguro que desea eliminar este producto?')">
-    🗑️ Eliminar
-</a>
-
-
-</td>
-
-</tr>
-
-{% endfor %}
-
-</tbody>
+</body>
+</html>
